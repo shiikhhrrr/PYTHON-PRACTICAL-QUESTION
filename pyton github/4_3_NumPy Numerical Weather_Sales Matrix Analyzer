@@ -1,0 +1,61 @@
+
+import numpy as np
+
+np.random.seed(42)
+
+data = np.random.randint(100, 1000, 120).astype(float)
+
+matrix = data.reshape(30, 4)
+weekly = matrix.reshape(3, 10, 4)
+
+matrix[2, 1] = np.nan
+matrix[15, 3] = np.nan
+
+print("30 Day Matrix:\n", matrix)
+
+print("Weekly Shape:", weekly.shape)
+
+print("Daily Sum:")
+print(np.nansum(matrix, axis=1))
+
+print("Store Mean:")
+print(np.nanmean(matrix, axis=0))
+
+print("Store Standard Deviation:")
+print(np.nanstd(matrix, axis=0))
+
+print("Maximum Store Index:")
+print(np.nanargmax(
+    np.where(np.isnan(matrix), -np.inf, matrix),
+    axis=1
+))
+
+print("First Week:")
+print(weekly[0])
+
+print("Second Store:")
+print(matrix[:, 1])
+
+valid = matrix[~np.isnan(matrix)]
+
+threshold = np.percentile(valid, 90)
+
+print("90th Percentile:", threshold)
+print("Outliers:")
+print(matrix[matrix > threshold])
+
+row_totals = np.nansum(matrix, axis=1, keepdims=True)
+
+shares = matrix / row_totals * 100
+
+print("Percentage Shares:")
+print(shares)
+
+medians = np.nanmedian(matrix, axis=0)
+
+rows, cols = np.where(np.isnan(matrix))
+
+matrix[rows, cols] = medians[cols]
+
+print("After Replacing Invalid Values:")
+print(matrix)
